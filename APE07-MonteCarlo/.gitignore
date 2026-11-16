@@ -1,0 +1,8 @@
+.venv/
+tools/
+build/
+__pycache__/
+tmp/
+.artifacts/
+.chart-data-*/
+entrega/
