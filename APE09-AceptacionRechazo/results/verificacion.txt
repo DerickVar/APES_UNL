@@ -1,0 +1,7 @@
+python: 6 configuraciones; 32 000 decisiones, conteos y eficiencias: OK.
+java: 6 configuraciones; 32 000 decisiones, conteos y eficiencias: OK.
+Reejecucion directa de Python y Java: CSV y salidas identicos byte por byte: OK.
+Java compilado y ejecutado con JDK 21.0.13. Python: 3.12.15; NumPy: 2.5.4.
+Revision final: compilacion Java con --release 17, formulas y tablas recalculadas: OK.
+Rutas del codigo portables y referencias a imagenes existentes: OK.
+Entorno de ejecucion: Windows. Instrucciones Bash preparadas para Linux; ejecucion en Linux pendiente.
