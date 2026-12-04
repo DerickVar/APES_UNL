@@ -1,7 +1,7 @@
 """
-Distribution parameters configuration.
-Each distribution has documented parameters with justifications.
-All distributions use 10,000 samples with a fixed seed for reproducibility.
+Configuración de los parámetros de las distribuciones.
+Cada distribución incluye parámetros documentados y su aplicación.
+Todas las distribuciones utilizan 10 000 muestras y una semilla fija para reproducir la corrida.
 """
 
 import numpy as np
@@ -12,26 +12,26 @@ from scipy import stats
 
 @dataclass
 class DistributionConfig:
-    """Configuration for a single distribution."""
+    """Agrupa los parámetros, momentos teóricos y opciones de una distribución."""
     name: str
     display_name: str
     is_discrete: bool
-    numpy_generator: str  # numpy.random method name
+    numpy_generator: str  # Nombre del método de generación de numpy.random.
     params: Dict[str, Any]
     theoretical_mean: float
     theoretical_variance: float
     description: str
     application: str
-    # For plotting
+    # Opciones utilizadas para dibujar las gráficas.
     x_range: Tuple[float, float] = None
     bins: int = 50
 
 
-# Fixed seed for reproducibility
+# Semilla predeterminada para reproducir el experimento.
 SEED = 42
 SAMPLE_SIZE = 10_000
 
-# Set global seeds
+# Configura el generador global heredado de NumPy; el muestreador usa su propio Generator.
 np.random.seed(SEED)
 
 
@@ -44,9 +44,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
     """
     configs = {}
 
-    # 1. Uniform Distribution
-    # All values in [a, b] have equal probability
-    # Application: Random load balancing, hash function distribution
+    # 1. Distribución uniforme.
+    # La densidad es constante en [a, b]; intervalos de igual longitud tienen igual probabilidad.
+    # Aplicación: balanceo de carga aleatorio y distribución uniforme de claves mediante funciones de dispersión.
     a, b = 0.0, 10.0
     configs['uniform'] = DistributionConfig(
         name='uniform',
@@ -64,9 +64,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 2. Beta Distribution
-    # Models variables bounded between 0 and 1
-    # Application: CPU utilization, memory usage percentages, Bayesian priors
+    # 2. Distribución beta.
+    # Modela variables acotadas entre 0 y 1.
+    # Aplicación: proporciones de uso de CPU o memoria y distribuciones previas bayesianas.
     alpha, beta_param = 2.0, 5.0
     configs['beta'] = DistributionConfig(
         name='beta',
@@ -84,15 +84,15 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 3. Erlang Distribution
-    # Sum of k exponential variables (special case of Gamma with integer k)
-    # Application: Service times in queues, pipeline processing stages
-    k, rate = 3, 1.5  # shape (integer), rate parameter
+    # 3. Distribución Erlang.
+    # Suma de k variables exponenciales independientes; es el caso de Gamma con forma entera k.
+    # Aplicación: tiempos de servicio en colas y procesamiento por etapas.
+    k, rate = 3, 1.5  # Forma entera k y tasa de las etapas exponenciales.
     configs['erlang'] = DistributionConfig(
         name='erlang',
         display_name='Erlang',
         is_discrete=False,
-        numpy_generator='gamma',  # Erlang is Gamma with integer shape
+        numpy_generator='gamma',  # Erlang corresponde a Gamma con forma entera.
         params={'shape': k, 'scale': 1/rate, 'size': SAMPLE_SIZE},
         theoretical_mean=k / rate,
         theoretical_variance=k / (rate ** 2),
@@ -104,9 +104,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 4. Triangular Distribution
-    # Known min, max, and most likely (mode) values
-    # Application: Project estimation, task duration when only 3-point estimates available
+    # 4. Distribución triangular.
+    # Se conocen el mínimo, el máximo y el valor más probable (moda).
+    # Aplicación: duración de tareas con estimaciones mínima, más probable y máxima.
     left, mode, right = 2.0, 5.0, 12.0
     configs['triangular'] = DistributionConfig(
         name='triangular',
@@ -124,9 +124,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 5. Exponential Distribution
-    # Time between independent events at constant rate
-    # Application: Inter-arrival times, failure times, network packet intervals
+    # 5. Distribución exponencial.
+    # Tiempo entre eventos independientes con una tasa constante.
+    # Aplicación: tiempos entre llegadas, entre fallos y entre paquetes de red.
     rate = 0.8
     configs['exponential'] = DistributionConfig(
         name='exponential',
@@ -144,9 +144,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 6. Gamma Distribution
-    # Generalization of Erlang (shape can be non-integer)
-    # Application: Wait times, aggregated processing times, resource consumption
+    # 6. Distribución gamma.
+    # Generaliza Erlang: el parámetro de forma también puede ser no entero.
+    # Aplicación: tiempos de espera o procesamiento y consumo de recursos.
     shape, scale = 2.5, 2.0
     configs['gamma'] = DistributionConfig(
         name='gamma',
@@ -164,10 +164,10 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 7. Poisson Distribution (DISCRETE)
-    # Number of events in fixed interval
-    # Application: Request count per minute, error count, bug arrivals
-    lam = 4.0  # average rate
+    # 7. Distribución de Poisson (discreta).
+    # Número de eventos que ocurren en un intervalo fijo.
+    # Aplicación: solicitudes por minuto, errores de transmisión o reportes de fallos.
+    lam = 4.0  # Cantidad media esperada de eventos por intervalo.
     configs['poisson'] = DistributionConfig(
         name='poisson',
         display_name='Poisson',
@@ -184,16 +184,16 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=15
     )
 
-    # 8. Johnson SU Distribution
-    # Flexible family covering various shapes (skewness, kurtosis)
-    # Application: Modeling non-normal data, financial returns, latency distributions
-    # Parameters: gamma (shape1), delta (shape2), xi (location), lambda (scale)
+    # 8. Distribución Johnson SU.
+    # Familia flexible que representa diferentes formas de asimetría y curtosis.
+    # Aplicación: datos no normales y mediciones centradas de rendimiento con asimetría.
+    # Parámetros: gamma y delta controlan la forma; xi, la ubicación; lambda, la escala.
     gamma_j, delta_j, xi_j, lambda_j = 0.5, 1.0, 0.0, 1.0
     configs['johnson'] = DistributionConfig(
         name='johnson',
         display_name='Johnson SU',
         is_discrete=False,
-        numpy_generator='standard_normal',  # We'll transform manually
+        numpy_generator='standard_normal',  # La muestra se obtiene transformando una normal estándar.
         params={'gamma': gamma_j, 'delta': delta_j, 'xi': xi_j, 'lambda': lambda_j, 'size': SAMPLE_SIZE},
         theoretical_mean=xi_j - lambda_j * np.sinh(gamma_j/delta_j) * np.exp(0.5/delta_j**2),
         theoretical_variance=lambda_j**2 / 2 * (np.exp(1/delta_j**2) - 1) *
@@ -206,9 +206,9 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
         bins=40
     )
 
-    # 9. Normal Distribution
-    # Symmetric bell curve, Central Limit Theorem
-    # Application: Measurement errors, response times, natural phenomena
+    # 9. Distribución normal.
+    # Curva simétrica de campana; relacionada con el teorema del límite central.
+    # Aplicación: errores de medición y variaciones aproximadamente simétricas de rendimiento.
     mu, sigma = 10.0, 2.5
     configs['normal'] = DistributionConfig(
         name='normal',
@@ -229,6 +229,6 @@ def get_distribution_configs() -> Dict[str, DistributionConfig]:
     return configs
 
 
-# Pre-computed configs for easy access
+# Construye las configuraciones y sus nombres al cargar este módulo.
 DISTRIBUTION_CONFIGS = get_distribution_configs()
 DISTRIBUTION_NAMES = list(DISTRIBUTION_CONFIGS.keys())

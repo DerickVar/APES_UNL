@@ -1,13 +1,13 @@
 """
-Main simulation controller.
-Coordinates model (data generation, statistics) and view (visualization, CLI).
+Controlador principal de la simulación automática.
+Coordina la generación de muestras, los cálculos estadísticos y las gráficas.
 """
 
 import sys
 from pathlib import Path
 from typing import Dict, Optional
 
-# Add project root to path for absolute imports
+# Añade la carpeta del proyecto para resolver las importaciones absolutas.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -19,8 +19,8 @@ from view.plots import DistributionPlotter, create_summary_figure
 
 class SimulationController:
     """
-    Main controller orchestrating the simulation workflow.
-    Follows MVC pattern: coordinates Model and View.
+    Organiza las etapas de la simulación automática.
+    Conecta los componentes del modelo con la vista de gráficas.
     """
 
     def __init__(self, seed: int = 42):
@@ -34,7 +34,7 @@ class SimulationController:
         self.calculator = StatisticsCalculator()
         self.plotter = DistributionPlotter()
 
-        # Results storage
+        # Prepara el almacenamiento de muestras y resultados de esta instancia.
         self.samples: Dict[str, 'np.ndarray'] = {}
         self.results: Dict[str, Dict] = {}
         self._is_simulated = False
@@ -48,11 +48,11 @@ class SimulationController:
         print("[INICIO] Iniciando simulacion de 9 distribuciones...")
         print(f"   Semilla: {self.seed} | Tamano muestra: 10,000")
 
-        # Step 1: Generate samples for all distributions
+        # Paso 1: genera las muestras de las nueve distribuciones.
         self.samples = self.sampler.generate_all_samples()
         print(f"  [OK] Muestras generadas para {len(self.samples)} distribuciones")
 
-        # Step 2: Calculate experimental vs theoretical statistics
+        # Paso 2: compara las estadísticas experimentales con las teóricas.
         self.results = self.calculator.compare_all(self.samples)
         print("  [OK] Estadisticas calculadas (experimental vs teorico)")
 
@@ -154,7 +154,7 @@ class SimulationController:
         """
         self.run_simulation()
 
-        # Print table to console
+        # Muestra la tabla comparativa en consola.
         print(self.get_comparison_table())
 
         if generate_plots:
@@ -165,7 +165,7 @@ class SimulationController:
         return self.results
 
 
-# Convenience function for direct use
+# Función auxiliar para ejecutar esta operación mediante una llamada directa.
 def run_simulation(seed: int = 42, generate_plots: bool = True) -> Dict:
     """Permite ejecutar la simulación completa mediante una llamada directa.
 

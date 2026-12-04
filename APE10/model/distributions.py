@@ -1,6 +1,6 @@
 """
-Distribution sampling module.
-Generates random samples for all 9 distributions using NumPy/SciPy.
+Módulo de generación de muestras de las distribuciones.
+Genera las muestras de las nueve distribuciones mediante NumPy y la transformación de Johnson SU.
 """
 
 import numpy as np
@@ -11,8 +11,8 @@ from .parameters import DISTRIBUTION_CONFIGS, SEED
 
 class DistributionSampler:
     """
-    Handles generation of random samples for all distributions.
-    Uses fixed seed for reproducibility.
+    Gestiona la generación y el almacenamiento de muestras de las distribuciones.
+    Utiliza la semilla recibida para poder reproducir la secuencia.
     """
 
     def __init__(self, seed: int = SEED):
@@ -40,10 +40,10 @@ class DistributionSampler:
         size = params.pop('size')
 
         if dist_name == 'johnson':
-            # Johnson SU: transform standard normal
+            # Johnson SU: transforma una variable normal estándar.
             samples = self._generate_johnson_su(params, size)
         else:
-            # Use numpy's built-in generator
+            # Utiliza el generador de NumPy indicado en la configuración.
             generator = getattr(self._rng, config.numpy_generator)
             samples = generator(**params, size=size)
 
@@ -83,7 +83,7 @@ class DistributionSampler:
         self._samples_cache.clear()
 
 
-# Convenience function for direct use
+# Función auxiliar para ejecutar esta operación mediante una llamada directa.
 def get_samples(dist_name: str, seed: int = SEED) -> np.ndarray:
     """Obtiene las muestras de una distribución mediante una instancia nueva.
 

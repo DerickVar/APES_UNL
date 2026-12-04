@@ -1,13 +1,13 @@
 """
-Command-line interface module.
-Simple text-based frontend for running the simulation and viewing results.
+Módulo de la interfaz de consola.
+Permite ejecutar la simulación y consultar los resultados mediante un menú de texto.
 """
 
 import sys
 from pathlib import Path
 from typing import Dict, Optional
 
-# Add project root to path for absolute imports
+# Añade la carpeta del proyecto para resolver las importaciones absolutas.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -20,8 +20,8 @@ import numpy as np
 
 class CLIView:
     """
-    Simple command-line interface for the simulation.
-    Provides menu-driven interaction.
+    Interfaz de consola para utilizar el simulador.
+    Presenta un menú y atiende las opciones seleccionadas por el usuario.
     """
 
     def __init__(self, seed: int = 42):
@@ -104,15 +104,15 @@ class CLIView:
         """
         print("\n[INICIO] Ejecutando simulacion completa...")
 
-        # Generate all samples
+        # Obtiene las muestras de las nueve distribuciones.
         self.samples_cache = self.sampler.generate_all_samples()
         print(f"  [OK] Generadas muestras para {len(self.samples_cache)} distribuciones")
 
-        # Calculate statistics
+        # Calcula las estadísticas experimentales y sus comparaciones teóricas.
         self.results_cache = self.calculator.compare_all(self.samples_cache)
         print("  [OK] Calculadas estadisticas experimentales y teoricas")
 
-        # Show table
+        # Muestra la tabla comparativa en consola.
         table = format_comparison_table(self.results_cache)
         print("\n" + table)
 

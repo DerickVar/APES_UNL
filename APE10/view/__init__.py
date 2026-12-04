@@ -1,4 +1,4 @@
 """
-View package for visualization and user interface.
-Contains plotting, table formatting, and CLI components.
+Paquete de la vista para las gráficas y la interfaz de usuario.
+Contiene los componentes de dibujo y el menú de consola.
 """

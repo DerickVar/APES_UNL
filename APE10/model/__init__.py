@@ -1,4 +1,4 @@
 """
-Model package for distribution simulation.
-Contains distribution definitions, statistical calculations, and parameters.
+Paquete del modelo para la simulación de distribuciones.
+Contiene la configuración, la generación de muestras y los cálculos estadísticos.
 """

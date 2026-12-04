@@ -1,6 +1,6 @@
 """
-Statistical calculations module.
-Computes experimental statistics from samples and theoretical values from distribution properties.
+Módulo de cálculos estadísticos.
+Calcula las estadísticas de las muestras y consulta los momentos teóricos configurados.
 """
 
 import numpy as np
@@ -11,7 +11,7 @@ from .parameters import DISTRIBUTION_CONFIGS
 
 class StatisticsCalculator:
     """
-    Calculates both experimental (from samples) and theoretical statistics.
+    Calcula estadísticas experimentales y obtiene las teóricas para compararlas.
     """
 
     @staticmethod
@@ -23,7 +23,7 @@ class StatisticsCalculator:
         """
         return {
             'mean': float(np.mean(samples)),
-            'variance': float(np.var(samples, ddof=0)),  # Population variance
+            'variance': float(np.var(samples, ddof=0)),  # Varianza descriptiva de las muestras, con divisor n.
             'std_dev': float(np.std(samples, ddof=0)),
             'sample_size': len(samples)
         }

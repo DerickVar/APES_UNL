@@ -1,6 +1,6 @@
 """
-Plotting module for distribution visualizations.
-Generates histograms with theoretical PDF/PMF curves and mean lines.
+Módulo de visualización de las distribuciones.
+Genera histogramas, densidades o masas teóricas y líneas de ambas medias.
 """
 
 import sys
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 from scipy import stats
 from typing import Dict, Tuple, Optional
 
-# Add project root to path for absolute imports
+# Añade la carpeta del proyecto para resolver las importaciones absolutas.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -19,8 +19,8 @@ from model.parameters import DISTRIBUTION_CONFIGS
 
 class DistributionPlotter:
     """
-    Creates publication-quality plots for all 9 distributions.
-    Each plot shows: histogram, theoretical curve, experimental mean, theoretical mean.
+    Construye las gráficas individuales de las nueve distribuciones.
+    Cada gráfica muestra el histograma, la teoría y las medias experimental y teórica.
     """
 
     def __init__(self, style: str = 'seaborn-v0_8-whitegrid'):
@@ -58,7 +58,7 @@ class DistributionPlotter:
         else:
             self._plot_continuous(ax, config, samples, experimental_mean, theoretical_mean)
 
-        # Common formatting
+        # Añade título, nombres de ejes, leyenda y cuadrícula.
         ax.set_title(f"Distribución {config.display_name} (n={len(samples):,})",
                      fontsize=14, fontweight='bold')
         ax.set_xlabel("Valor", fontsize=12)
@@ -66,7 +66,7 @@ class DistributionPlotter:
         ax.legend(loc='upper right', fontsize=10)
         ax.grid(True, alpha=0.3)
 
-        # Set x limits if specified
+        # Aplica los límites de visualización configurados para el eje horizontal.
         if config.x_range:
             ax.set_xlim(config.x_range)
 
@@ -90,25 +90,25 @@ class DistributionPlotter:
         densidad, superponer la PDF teórica y señalar las dos medias.
         Modifica ax; no crea ni guarda una figura independiente.
         """
-        # Histogram (normalized to density)
+        # Dibuja el histograma normalizado como densidad.
         n, bins, patches = ax.hist(samples, bins=config.bins, density=True,
                                     alpha=0.6, color='steelblue', edgecolor='white',
                                     label='Muestras (histograma normalizado)')
 
-        # Theoretical PDF
+        # Evalúa y dibuja la densidad teórica.
         x_range = config.x_range if config.x_range else (samples.min(), samples.max())
         x = np.linspace(x_range[0], x_range[1], 500)
 
         pdf_values = self._get_theoretical_pdf(config, x)
         ax.plot(x, pdf_values, 'r-', linewidth=2.5, label='PDF Teórica')
 
-        # Mean lines
+        # Señala las medias experimental y teórica con líneas verticales.
         ax.axvline(exp_mean, color='blue', linestyle='--', linewidth=2,
                    label=f'Media experimental: {exp_mean:.4f}')
         ax.axvline(theo_mean, color='red', linestyle='--', linewidth=2,
                    label=f'Media teórica: {theo_mean:.4f}')
 
-        # Fill under curve for visual appeal
+        # Sombrea el área bajo la curva teórica para facilitar su lectura.
         ax.fill_between(x, pdf_values, alpha=0.1, color='red')
 
     def _plot_discrete(self, ax, config, samples, exp_mean, theo_mean):
@@ -117,7 +117,7 @@ class DistributionPlotter:
         Superpone el histograma normalizado, la masa teórica y las líneas
         de ambas medias; coloca marcas enteras para los valores observables.
         """
-        # Histogram for discrete
+        # Agrupa los conteos discretos en intervalos de ancho uno.
         max_val = int(max(samples.max(), config.x_range[1] if config.x_range else samples.max()))
         bins = np.arange(-0.5, max_val + 1.5, 1)
 
@@ -125,19 +125,19 @@ class DistributionPlotter:
                 color='steelblue', edgecolor='white', align='mid',
                 label='Muestras (histograma normalizado)')
 
-        # Theoretical PMF
+        # Evalúa y dibuja la masa de probabilidad teórica.
         x = np.arange(0, max_val + 1)
         pmf_values = self._get_theoretical_pmf(config, x)
         ax.plot(x, pmf_values, 'ro-', linewidth=2, markersize=6, label='PMF Teórica')
         ax.vlines(x, 0, pmf_values, colors='red', alpha=0.3)
 
-        # Mean lines
+        # Señala las medias experimental y teórica con líneas verticales.
         ax.axvline(exp_mean, color='blue', linestyle='--', linewidth=2,
                    label=f'Media experimental: {exp_mean:.4f}')
         ax.axvline(theo_mean, color='red', linestyle='--', linewidth=2,
                    label=f'Media teórica: {theo_mean:.4f}')
 
-        # Set x-ticks to integers
+        # Coloca las marcas del eje horizontal en valores enteros.
         ax.set_xticks(x)
 
     def _get_theoretical_pdf(self, config, x: np.ndarray) -> np.ndarray:

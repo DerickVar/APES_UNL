@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Main entry point for the Probability Distributions Simulator.
+Punto de entrada del simulador de distribuciones de probabilidad.
 
 Práctica 10 - Análisis y Generación Computacional de Distribuciones de Probabilidad
 UNL - Ingeniería en Computación - Ciclo 5 - Simulación
@@ -16,7 +16,7 @@ import argparse
 import sys
 from pathlib import Path
 
-# Add project root to path for imports
+# Añade la carpeta del proyecto a la ruta de búsqueda de módulos.
 sys.path.insert(0, str(Path(__file__).parent))
 
 from controller.simulation_controller import SimulationController, run_simulation
@@ -36,15 +36,15 @@ def run_headless_mode(generate_plots: bool = True, output_dir: str = '.', seed: 
     print("=" * 60)
 
     try:
-        # Run simulation
+        # Ejecuta la simulación con la semilla recibida.
         controller = SimulationController(seed=seed)
         results = controller.run_headless(generate_plots=generate_plots, output_dir=output_dir)
 
-        # Analyze and print interpretation
+        # Analiza los resultados y muestra su interpretación.
         analyzer = analyze_results(results)
         print(analyzer.generate_interpretation_report())
 
-        # Export CSV
+        # Exporta la tabla de resultados a CSV.
         csv_path = Path(output_dir) / 'results_comparison.csv'
         print(analyzer.export_results_csv(str(csv_path)))
 
@@ -129,7 +129,7 @@ Ejemplos:
 
     args = parser.parse_args()
 
-    # Create output directory if it doesn't exist
+    # Crea la carpeta de salida si todavía no existe.
     output_path = Path(args.output)
     output_path.mkdir(parents=True, exist_ok=True)
 

@@ -1,6 +1,6 @@
 """
-Comparison and analysis module.
-Provides detailed analysis of experimental vs theoretical results.
+Módulo de comparación y análisis de resultados.
+Resume las diferencias entre los resultados experimentales y los valores teóricos.
 """
 
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from typing import Dict, List
 
-# Add project root to path for absolute imports
+# Añade la carpeta del proyecto para resolver las importaciones absolutas.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -17,7 +17,7 @@ from model.parameters import DISTRIBUTION_CONFIGS, DISTRIBUTION_NAMES
 
 class ResultsAnalyzer:
     """
-    Analyzes simulation results and provides insights.
+    Analiza las comparaciones estadísticas y prepara el informe de interpretación.
     """
 
     def __init__(self, results: Dict[str, Dict]):
@@ -120,21 +120,21 @@ class ResultsAnalyzer:
         lines.append("INFORME DE INTERPRETACION DE RESULTADOS")
         lines.append("=" * 70)
 
-        # Overall accuracy
+        # Resume los errores porcentuales de esta corrida.
         accuracy = self.get_overall_accuracy()
         lines.append(f"\n[ESTADISTICAS] PRECISION GLOBAL (promedio sobre 9 distribuciones):")
         lines.append(f"   Error medio en media:      {accuracy['mean_error_avg']:.2f}% (max: {accuracy['mean_error_max']:.2f}%)")
         lines.append(f"   Error medio en varianza:   {accuracy['variance_error_avg']:.2f}% (max: {accuracy['variance_error_max']:.2f}%)")
         lines.append(f"   Error medio en desv. est.: {accuracy['std_error_avg']:.2f}% (max: {accuracy['std_error_max']:.2f}%)")
 
-        # Best/Worst
+        # Identifica los menores y mayores errores observados.
         bw = self.get_best_worst_distributions()
         lines.append(f"\n[MEJOR] MEJOR PRECISION EN MEDIA: {bw['best_mean_accuracy']['display']} "
                      f"(error: {bw['best_mean_accuracy']['error_pct']:.2f}%)")
         lines.append(f"[ALERTA] MENOR PRECISION EN MEDIA: {bw['worst_mean_accuracy']['display']} "
                      f"(error: {bw['worst_mean_accuracy']['error_pct']:.2f}%)")
 
-        # Sample size analysis
+        # Explica teóricamente el efecto del tamaño de muestra.
         ss_analysis = self.analyze_sample_size_effect()
         lines.append(f"\n[ANALISIS] EFECTO DEL TAMANO DE MUESTRA:")
         lines.append(f"   {ss_analysis['explanation']}")
@@ -143,7 +143,7 @@ class ResultsAnalyzer:
             lines.append(f"      n={n:>6}: escala = {err}")
         lines.append(f"   {ss_analysis['recommendation']}")
 
-        # Per-distribution notes
+        # Añade una nota de interpretación para cada distribución.
         lines.append(f"\n[NOTAS] NOTAS POR DISTRIBUCION:")
         for name in DISTRIBUTION_NAMES:
             config = DISTRIBUTION_CONFIGS[name]
