@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
-"""
-Punto de entrada del simulador de distribuciones de probabilidad.
-
-Práctica 10 - Análisis y Generación Computacional de Distribuciones de Probabilidad
-UNL - Ingeniería en Computación - Ciclo 5 - Simulación
-Docente: Ing. José Guamán
-
-Uso:
-    python main.py              # Modo interactivo (CLI)
-    python main.py --headless   # Modo automático (genera todo y sale)
-    python main.py --help       # Muestra ayuda
-"""
+"""Punto de entrada del simulador de distribuciones de probabilidad."""
 
 import argparse
 import sys
 from pathlib import Path
 
-# Añade la carpeta del proyecto a la ruta de búsqueda de módulos.
+# Ruta del proyecto.
 sys.path.insert(0, str(Path(__file__).parent))
 
 from controller.simulation_controller import SimulationController, run_simulation
@@ -25,12 +14,7 @@ from view.cli import run_cli
 
 
 def run_headless_mode(generate_plots: bool = True, output_dir: str = '.', seed: int = 42) -> int:
-    """Ejecuta la simulación completa sin mostrar un menú interactivo.
-
-    Recibe la semilla, la carpeta de salida y si se deben generar gráficas.
-    Muestra la tabla y el análisis, exporta el CSV y devuelve 0 si termina
-    correctamente o 1 si ocurre un error.
-    """
+    """Ejecuta la simulación, muestra el informe y exporta el CSV."""
     print("=" * 60)
     print("  MODO AUTOMATICO - SIMULACION COMPLETA")
     print("=" * 60)
@@ -44,7 +28,7 @@ def run_headless_mode(generate_plots: bool = True, output_dir: str = '.', seed: 
         analyzer = analyze_results(results)
         print(analyzer.generate_interpretation_report())
 
-        # Exporta la tabla de resultados a CSV.
+        # Exporta la tabla a CSV.
         csv_path = Path(output_dir) / 'results_comparison.csv'
         print(analyzer.export_results_csv(str(csv_path)))
 
@@ -59,11 +43,7 @@ def run_headless_mode(generate_plots: bool = True, output_dir: str = '.', seed: 
 
 
 def run_interactive_mode(seed: int = 42) -> int:
-    """Abre el menú de consola usando la semilla recibida.
-
-    Devuelve 0 al salir normalmente, 130 si el usuario interrumpe la ejecución
-    o 1 si se produce un error.
-    """
+    """Abre el menú interactivo."""
     try:
         run_cli(seed=seed)
         return 0
@@ -78,11 +58,7 @@ def run_interactive_mode(seed: int = 42) -> int:
 
 
 def main():
-    """Lee las opciones de la terminal y selecciona el modo de ejecución.
-
-    Crea la carpeta solicitada y pasa la semilla al modo automático o
-    interactivo. Devuelve el código de salida del modo elegido.
-    """
+    """Lee los argumentos y selecciona el modo de ejecución."""
     parser = argparse.ArgumentParser(
         description='Simulador de Distribuciones de Probabilidad - Práctica 10',
         formatter_class=argparse.RawDescriptionHelpFormatter,

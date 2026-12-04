@@ -1,7 +1,4 @@
-"""
-Módulo de cálculos estadísticos.
-Calcula las estadísticas de las muestras y consulta los momentos teóricos configurados.
-"""
+"""Módulo de cálculos estadísticos."""
 
 import numpy as np
 from scipy import stats
@@ -10,31 +7,21 @@ from .parameters import DISTRIBUTION_CONFIGS
 
 
 class StatisticsCalculator:
-    """
-    Calcula estadísticas experimentales y obtiene las teóricas para compararlas.
-    """
+    """Calcula estadísticas experimentales y obtiene las teóricas para compararlas."""
 
     @staticmethod
     def calculate_experimental(samples: np.ndarray) -> Dict[str, float]:
-        """Resume el arreglo de muestras mediante sus estadísticas descriptivas.
-
-        Devuelve media, varianza, desviación estándar y cantidad de datos.
-        La varianza y la desviación utilizan divisor N, mediante ddof=0.
-        """
+        """Calcula media, varianza, desviación y tamaño de muestra."""
         return {
             'mean': float(np.mean(samples)),
-            'variance': float(np.var(samples, ddof=0)),  # Varianza descriptiva de las muestras, con divisor n.
+            'variance': float(np.var(samples, ddof=0)),  # Divisor n.
             'std_dev': float(np.std(samples, ddof=0)),
             'sample_size': len(samples)
         }
 
     @staticmethod
     def get_theoretical(dist_name: str) -> Dict[str, float]:
-        """Consulta los momentos teóricos de la distribución indicada.
-
-        Devuelve la media y varianza configuradas y la desviación estándar
-        calculada como la raíz cuadrada de la varianza.
-        """
+        """Obtiene la media, varianza y desviación teóricas."""
         config = DISTRIBUTION_CONFIGS[dist_name]
         return {
             'mean': config.theoretical_mean,
@@ -44,12 +31,7 @@ class StatisticsCalculator:
 
     @staticmethod
     def calculate_errors(experimental: Dict[str, float], theoretical: Dict[str, float]) -> Dict[str, float]:
-        """Compara las estadísticas experimentales con las teóricas recibidas.
-
-        Devuelve el error absoluto y el porcentual de media, varianza y
-        desviación estándar. Divide por el valor absoluto teórico; cuando
-        este es cero representa el error relativo mediante infinito.
-        """
+        """Calcula los errores absolutos y porcentuales."""
         errors = {}
         for key in ['mean', 'variance', 'std_dev']:
             exp_val = experimental[key]
@@ -62,11 +44,7 @@ class StatisticsCalculator:
 
     @staticmethod
     def compare_distribution(dist_name: str, samples: np.ndarray) -> Dict:
-        """Reúne la comparación estadística de una distribución y sus muestras.
-
-        Calcula estadísticas experimentales, consulta las teóricas y obtiene
-        los errores. Devuelve los tres grupos junto con el nombre de distribución.
-        """
+        """Compara las estadísticas de una distribución."""
         experimental = StatisticsCalculator.calculate_experimental(samples)
         theoretical = StatisticsCalculator.get_theoretical(dist_name)
         errors = StatisticsCalculator.calculate_errors(experimental, theoretical)
@@ -80,11 +58,7 @@ class StatisticsCalculator:
 
     @staticmethod
     def compare_all(samples_dict: Dict[str, np.ndarray]) -> Dict[str, Dict]:
-        """Compara cada arreglo del diccionario de muestras con su distribución.
-
-        Devuelve un diccionario de resultados por nombre, delegando los cálculos
-        de cada entrada en compare_distribution.
-        """
+        """Compara las estadísticas de todas las distribuciones."""
         return {
             name: StatisticsCalculator.compare_distribution(name, samples)
             for name, samples in samples_dict.items()
@@ -92,11 +66,7 @@ class StatisticsCalculator:
 
 
 def format_comparison_table(results: Dict[str, Dict]) -> str:
-    """Convierte el diccionario de comparaciones en una tabla de texto.
-
-    Presenta media, varianza, desviación estándar y errores porcentuales
-    con redondeo para consola. Devuelve el texto sin modificar los resultados.
-    """
+    """Convierte los resultados en una tabla de texto."""
     lines = []
     lines.append("=" * 110)
     lines.append("TABLA COMPARATIVA: VALORES TEÓRICOS vs EXPERIMENTALES (n=10,000)")

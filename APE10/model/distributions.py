@@ -1,7 +1,4 @@
-"""
-Módulo de generación de muestras de las distribuciones.
-Genera las muestras de las nueve distribuciones mediante NumPy y la transformación de Johnson SU.
-"""
+"""Módulo de generación de muestras de las distribuciones."""
 
 import numpy as np
 from scipy import stats
@@ -10,28 +7,17 @@ from .parameters import DISTRIBUTION_CONFIGS, SEED
 
 
 class DistributionSampler:
-    """
-    Gestiona la generación y el almacenamiento de muestras de las distribuciones.
-    Utiliza la semilla recibida para poder reproducir la secuencia.
-    """
+    """Gestiona la generación y el almacenamiento de muestras de las distribuciones."""
 
     def __init__(self, seed: int = SEED):
-        """Prepara el generador de NumPy con la semilla recibida.
-
-        Conserva la semilla e inicia una caché vacía para reutilizar las muestras
-        generadas durante la sesión.
-        """
+        """Inicializa los componentes y los datos de la instancia."""
         self.seed = seed
         self._rng = np.random.default_rng(seed)
         self._samples_cache: Dict[str, np.ndarray] = {}
 
     def generate_samples(self, dist_name: str, force_regenerate: bool = False) -> np.ndarray:
-        """Genera las muestras de la distribución indicada por dist_name.
+        """Genera muestras o reutiliza las almacenadas."""
 
-        Lee sus parámetros de la configuración y devuelve un arreglo de NumPy.
-        Reutiliza la caché salvo que force_regenerate sea True; al regenerar,
-        continúa el estado actual del generador en lugar de reiniciar la semilla.
-        """
         if dist_name in self._samples_cache and not force_regenerate:
             return self._samples_cache[dist_name]
 
@@ -51,12 +37,7 @@ class DistributionSampler:
         return samples
 
     def _generate_johnson_su(self, params: Dict, size: int) -> np.ndarray:
-        """Genera size muestras Johnson SU a partir de normales estándar.
-
-        Recibe gamma, delta, xi y lambda en params y aplica
-        X = xi + lambda * sinh((Z - gamma) / delta). Devuelve el arreglo
-        transformado utilizando el generador de esta instancia.
-        """
+        """Genera muestras Johnson SU transformando normales estándar."""
         gamma = params['gamma']
         delta = params['delta']
         xi = params['xi']
@@ -67,28 +48,16 @@ class DistributionSampler:
         return x
 
     def generate_all_samples(self) -> Dict[str, np.ndarray]:
-        """Obtiene las muestras de las nueve distribuciones en el orden configurado.
-
-        Devuelve un diccionario que relaciona cada nombre con su arreglo;
-        generate_samples gestiona la generación y la reutilización de la caché.
-        """
+        """Obtiene muestras de las nueve distribuciones."""
         return {name: self.generate_samples(name) for name in DISTRIBUTION_CONFIGS.keys()}
 
     def clear_cache(self):
-        """Elimina las muestras almacenadas para permitir generarlas de nuevo.
-
-        Mantiene la semilla registrada y el estado actual del generador; no
-        reinicia la secuencia pseudoaleatoria.
-        """
+        """Borra las muestras almacenadas sin reiniciar el generador."""
         self._samples_cache.clear()
 
 
-# Función auxiliar para ejecutar esta operación mediante una llamada directa.
-def get_samples(dist_name: str, seed: int = SEED) -> np.ndarray:
-    """Obtiene las muestras de una distribución mediante una instancia nueva.
 
-    Recibe el nombre y la semilla, crea un DistributionSampler y devuelve
-    el arreglo generado sin conservar esa instancia para llamadas posteriores.
-    """
+def get_samples(dist_name: str, seed: int = SEED) -> np.ndarray:
+    """Obtiene las muestras de una distribución."""
     sampler = DistributionSampler(seed)
     return sampler.generate_samples(dist_name)

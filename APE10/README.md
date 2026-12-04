@@ -96,7 +96,7 @@ python main.py --headless --output ./resultados
 python main.py --headless --seed 43 --output ./resultados
 ```
 
-Las evidencias incluidas en `resultados/` usan la semilla 42. Repetir una semilla reproduce los valores estadísticos; cambiarla genera otra muestra. Las gráficas del modo automático se guardan en PNG, sin abrir ventanas. La opción `--output` se utiliza en el modo automático; las opciones de gráficas del menú guardan sus archivos en la carpeta de trabajo actual.
+Las evidencias incluidas en `resultados/` usan la semilla 42. Repetir una semilla reproduce los valores estadísticos; cambiarla genera otra muestra. Las gráficas del modo automático se guardan en PNG, sin abrir ventanas. La opción `--output` se utiliza en el modo automático; las opciones de gráficas del menú guardan sus archivos en `APE10/resultados`, crean la carpeta si falta y reemplazan las imágenes anteriores con el mismo nombre.
 
 ### 3. Resultados generados
 

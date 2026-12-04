@@ -1,14 +1,11 @@
-"""
-Módulo de comparación y análisis de resultados.
-Resume las diferencias entre los resultados experimentales y los valores teóricos.
-"""
+"""Compara resultados experimentales y teóricos."""
 
 import sys
 from pathlib import Path
 import numpy as np
 from typing import Dict, List
 
-# Añade la carpeta del proyecto para resolver las importaciones absolutas.
+# Añade la ruta del proyecto.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -16,24 +13,14 @@ from model.parameters import DISTRIBUTION_CONFIGS, DISTRIBUTION_NAMES
 
 
 class ResultsAnalyzer:
-    """
-    Analiza las comparaciones estadísticas y prepara el informe de interpretación.
-    """
+    """Analiza los resultados y genera informes."""
 
     def __init__(self, results: Dict[str, Dict]):
-        """Guarda las comparaciones recibidas para elaborar su análisis.
-
-        Trabaja con el diccionario existente; no genera muestras ni recalcula
-        las estadísticas experimentales.
-        """
+        """Inicializa los componentes y los datos de la instancia."""
         self.results = results
 
     def get_overall_accuracy(self) -> Dict[str, float]:
-        """Resume los errores porcentuales de las distribuciones recibidas.
-
-        Devuelve el promedio y el máximo de los errores de media, varianza
-        y desviación estándar. Es un resumen descriptivo de esta corrida.
-        """
+        """Calcula el promedio y el máximo de los errores porcentuales."""
         mean_errors = []
         var_errors = []
         std_errors = []
@@ -54,11 +41,7 @@ class ResultsAnalyzer:
         }
 
     def get_best_worst_distributions(self) -> Dict[str, Dict[str, str]]:
-        """Identifica los menores y mayores errores observados en media y varianza.
-
-        Devuelve nombres internos, nombres de presentación y errores porcentuales.
-        La comparación corresponde únicamente a los resultados recibidos.
-        """
+        """Identifica las distribuciones con menor y mayor error en media y varianza."""
         mean_errors = {name: res['errors']['mean_rel_error_pct']
                       for name, res in self.results.items()}
 
@@ -80,12 +63,7 @@ class ResultsAnalyzer:
         }
 
     def analyze_sample_size_effect(self, sample_sizes: List[int] = None) -> Dict:
-        """Explica teóricamente la relación entre tamaño de muestra y precisión.
-
-        Recibe tamaños opcionales y devuelve una explicación, sus escalas
-        1/sqrt(n) sin unidades y una aclaración sobre las 10 000 muestras.
-        No realiza corridas nuevas ni calcula porcentajes de error esperados.
-        """
+        """Explica el efecto del tamaño de muestra con la escala teórica 1/sqrt(n)."""
         if sample_sizes is None:
             sample_sizes = [100, 1000, 10000, 100000]
 
@@ -110,31 +88,27 @@ class ResultsAnalyzer:
         return analysis
 
     def generate_interpretation_report(self) -> str:
-        """Construye el informe de texto a partir de las comparaciones almacenadas.
-
-        Incluye errores globales, extremos observados, explicación del tamaño
-        de muestra y notas por distribución. Devuelve el informe para imprimirlo.
-        """
+        """Genera el informe de interpretación de resultados."""
         lines = []
         lines.append("=" * 70)
         lines.append("INFORME DE INTERPRETACION DE RESULTADOS")
         lines.append("=" * 70)
 
-        # Resume los errores porcentuales de esta corrida.
+        # Resume los errores.
         accuracy = self.get_overall_accuracy()
         lines.append(f"\n[ESTADISTICAS] PRECISION GLOBAL (promedio sobre 9 distribuciones):")
         lines.append(f"   Error medio en media:      {accuracy['mean_error_avg']:.2f}% (max: {accuracy['mean_error_max']:.2f}%)")
         lines.append(f"   Error medio en varianza:   {accuracy['variance_error_avg']:.2f}% (max: {accuracy['variance_error_max']:.2f}%)")
         lines.append(f"   Error medio en desv. est.: {accuracy['std_error_avg']:.2f}% (max: {accuracy['std_error_max']:.2f}%)")
 
-        # Identifica los menores y mayores errores observados.
+        # Compara los errores en la media.
         bw = self.get_best_worst_distributions()
         lines.append(f"\n[MEJOR] MEJOR PRECISION EN MEDIA: {bw['best_mean_accuracy']['display']} "
                      f"(error: {bw['best_mean_accuracy']['error_pct']:.2f}%)")
         lines.append(f"[ALERTA] MENOR PRECISION EN MEDIA: {bw['worst_mean_accuracy']['display']} "
                      f"(error: {bw['worst_mean_accuracy']['error_pct']:.2f}%)")
 
-        # Explica teóricamente el efecto del tamaño de muestra.
+        # Explica el efecto del tamaño de muestra.
         ss_analysis = self.analyze_sample_size_effect()
         lines.append(f"\n[ANALISIS] EFECTO DEL TAMANO DE MUESTRA:")
         lines.append(f"   {ss_analysis['explanation']}")
@@ -143,7 +117,7 @@ class ResultsAnalyzer:
             lines.append(f"      n={n:>6}: escala = {err}")
         lines.append(f"   {ss_analysis['recommendation']}")
 
-        # Añade una nota de interpretación para cada distribución.
+        # Añade notas por distribución.
         lines.append(f"\n[NOTAS] NOTAS POR DISTRIBUCION:")
         for name in DISTRIBUTION_NAMES:
             config = DISTRIBUTION_CONFIGS[name]
@@ -156,12 +130,7 @@ class ResultsAnalyzer:
         return "\n".join(lines)
 
     def _get_distribution_note(self, dist_name: str, error_pct: float) -> str:
-        """Selecciona una nota de presentación para la distribución y su error.
-
-        Combina una descripción prefijada con categorías según el error
-        porcentual recibido. Esas categorías son descriptivas y no constituyen
-        una prueba estadística ni un criterio de aceptación de la guía.
-        """
+        """Devuelve una nota descriptiva según la distribución y su error."""
         notes = {
             'uniform': "Muy precisa: distribucion simple, generador nativo exacto",
             'beta': "Buena precision: generador nativo de NumPy bien implementado",
@@ -182,12 +151,7 @@ class ResultsAnalyzer:
             return f"{base_note} [EXCELENTE] Excelente precision"
 
     def export_results_csv(self, filepath: str = 'results_comparison.csv') -> str:
-        """Escribe la tabla comparativa en el archivo CSV indicado por filepath.
-
-        Exporta tipo de distribución, momentos teóricos y experimentales y
-        errores porcentuales, con redondeo para presentación. Devuelve un
-        mensaje con la ruta guardada; la carpeta debe existir.
-        """
+        """Exporta la tabla comparativa a CSV."""
         import csv
 
         with open(filepath, 'w', newline='', encoding='utf-8') as f:
@@ -218,9 +182,5 @@ class ResultsAnalyzer:
 
 
 def analyze_results(results: Dict[str, Dict]) -> ResultsAnalyzer:
-    """Crea el analizador para el diccionario de resultados recibido.
-
-    Devuelve una instancia de ResultsAnalyzer, que permite producir el
-    informe de interpretación y exportar la comparación a CSV.
-    """
+    """Crea el analizador de resultados."""
     return ResultsAnalyzer(results)

@@ -1,13 +1,10 @@
-"""
-Módulo de la interfaz de consola.
-Permite ejecutar la simulación y consultar los resultados mediante un menú de texto.
-"""
+"""Módulo de la interfaz de consola."""
 
 import sys
 from pathlib import Path
 from typing import Dict, Optional
 
-# Añade la carpeta del proyecto para resolver las importaciones absolutas.
+# Ruta del proyecto.
 PROJECT_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
@@ -19,29 +16,19 @@ import numpy as np
 
 
 class CLIView:
-    """
-    Interfaz de consola para utilizar el simulador.
-    Presenta un menú y atiende las opciones seleccionadas por el usuario.
-    """
+    """Interfaz de consola para utilizar el simulador."""
 
     def __init__(self, seed: int = 42):
-        """Prepara los componentes que utiliza el menú interactivo.
-
-        Recibe la semilla, la pasa al generador de muestras y crea las cachés
-        de muestras y resultados inicialmente vacías.
-        """
+        """Inicializa los componentes y los datos de la instancia."""
         self.sampler = DistributionSampler(seed)
         self.calculator = StatisticsCalculator()
         self.plotter = DistributionPlotter()
         self.samples_cache: Dict = {}
         self.results_cache: Dict = {}
+        self.output_dir = PROJECT_ROOT / 'resultados'
 
     def run(self):
-        """Mantiene activo el menú hasta que el usuario elige salir.
-
-        Lee opciones de consola y llama a la operación correspondiente;
-        avisa cuando una opción no pertenece a las seis disponibles.
-        """
+        """Atiende las opciones del menú hasta salir."""
         self.print_header()
 
         while True:
@@ -65,11 +52,7 @@ class CLIView:
                 print("[ERROR] Opcion invalida. Intente de nuevo.")
 
     def print_header(self):
-        """Muestra la presentación del simulador al iniciar el menú.
-
-        Enumera las distribuciones disponibles e indica el tamaño de muestra
-        y la semilla que realmente utiliza el generador de esta sesión.
-        """
+        """Muestra la presentación del simulador."""
         print("\n" + "=" * 60)
         print("  SIMULADOR DE DISTRIBUCIONES DE PROBABILIDAD")
         print("  Práctica 10 - Análisis y Generación Computacional")
@@ -81,11 +64,7 @@ class CLIView:
         print(f"\nTamaño de muestra: 10,000 | Semilla fija: {self.sampler.seed} (reproducible)")
 
     def print_menu(self):
-        """Muestra las seis operaciones disponibles en la interfaz de consola.
-
-        Solo imprime el menú; la lectura de la opción y su ejecución se
-        realizan en run.
-        """
+        """Muestra las opciones del menú."""
         print("\n" + "-" * 40)
         print("MENÚ PRINCIPAL")
         print("-" * 40)
@@ -97,22 +76,18 @@ class CLIView:
         print("6. Salir")
 
     def run_full_simulation(self):
-        """Genera las nueve muestras y calcula sus comparaciones estadísticas.
-
-        Conserva ambas en las cachés de la vista y muestra la tabla. Las
-        opciones de gráficas se ejecutan por separado desde el menú.
-        """
+        """Genera muestras, calcula estadísticas y muestra la tabla."""
         print("\n[INICIO] Ejecutando simulacion completa...")
 
-        # Obtiene las muestras de las nueve distribuciones.
+        # Genera las muestras.
         self.samples_cache = self.sampler.generate_all_samples()
         print(f"  [OK] Generadas muestras para {len(self.samples_cache)} distribuciones")
 
-        # Calcula las estadísticas experimentales y sus comparaciones teóricas.
+        # Compara las estadísticas.
         self.results_cache = self.calculator.compare_all(self.samples_cache)
         print("  [OK] Calculadas estadisticas experimentales y teoricas")
 
-        # Muestra la tabla comparativa en consola.
+        # Muestra la tabla comparativa.
         table = format_comparison_table(self.results_cache)
         print("\n" + table)
 
@@ -120,11 +95,7 @@ class CLIView:
         print("   Use opciones 3 o 4 para generar graficos.")
 
     def show_comparison_table(self):
-        """Imprime la tabla correspondiente a los resultados guardados.
-
-        Si la simulación todavía no se ha ejecutado, muestra un aviso
-        para que el usuario seleccione primero la opción de generación.
-        """
+        """Muestra la tabla comparativa."""
         if not self.results_cache:
             print("\n[AVISO] Primero debe ejecutar la simulacion (opcion 1).")
             return
@@ -133,48 +104,39 @@ class CLIView:
         print("\n" + table)
 
     def generate_individual_plots(self):
-        """Guarda las nueve gráficas individuales desde las cachés de la sesión.
-
-        Utiliza la carpeta de trabajo actual y no abre ventanas. Muestra
-        un aviso si aún faltan las muestras o sus estadísticas.
-        """
+        """Guarda las nueve gráficas en resultados y reemplaza las anteriores."""
         if not self.samples_cache or not self.results_cache:
             print("\n[AVISO] Primero debe ejecutar la simulacion (opcion 1).")
             return
 
         print("\n[GRAFICOS] Generando 9 graficos individuales...")
+        self.output_dir.mkdir(parents=True, exist_ok=True)
         self.plotter.plot_all_distributions(
             self.samples_cache,
             self.results_cache,
-            output_dir='.',
+            output_dir=str(self.output_dir),
             show=False
         )
-        print("[OK] Graficos individuales generados en el directorio actual.")
+        print(f"[OK] Graficos individuales generados en: {self.output_dir}")
 
     def generate_summary_plot(self):
-        """Guarda la comparación visual de las nueve distribuciones en una figura.
-
-        Usa las cachés y escribe summary_all_distributions.png en la carpeta
-        actual. Solicita ejecutar primero la simulación si faltan datos.
-        """
+        """Guarda el resumen 3x3 en resultados y reemplaza el anterior."""
         if not self.samples_cache or not self.results_cache:
             print("\n[AVISO] Primero debe ejecutar la simulacion (opcion 1).")
             return
 
         print("\n[GRAFICOS] Generando grafico resumen 3x3...")
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        output_path = self.output_dir / 'summary_all_distributions.png'
         create_summary_figure(
             self.samples_cache,
             self.results_cache,
-            output_path='summary_all_distributions.png'
+            output_path=str(output_path)
         )
-        print("[OK] Grafico resumen generado: summary_all_distributions.png")
+        print(f"[OK] Grafico resumen generado: {output_path}")
 
     def show_distribution_info(self):
-        """Solicita al usuario qué distribución desea consultar.
-
-        Valida que la selección sea un entero entre 1 y 9 y delega la
-        presentación de sus detalles; informa entradas no válidas.
-        """
+        """Permite consultar una distribución."""
         print("\nDistribuciones disponibles:")
         for i, name in enumerate(DISTRIBUTION_NAMES, 1):
             print(f"  {i}. {DISTRIBUTION_CONFIGS[name].display_name}")
@@ -190,11 +152,7 @@ class CLIView:
             print("[ERROR] Entrada invalida.")
 
     def _print_distribution_details(self, dist_name: str):
-        """Imprime la ficha de la distribución identificada por dist_name.
-
-        Consulta la configuración y muestra descripción, parámetros, momentos
-        teóricos, aplicación y clasificación como discreta o continua.
-        """
+        """Muestra los detalles de la distribución elegida."""
         config = DISTRIBUTION_CONFIGS[dist_name]
 
         print("\n" + "=" * 50)
@@ -216,10 +174,7 @@ class CLIView:
 
 
 def run_cli(seed: int = 42):
-    """Crea la interfaz de consola con la semilla recibida y abre el menú.
-
-    Centraliza el inicio de la sesión interactiva mediante CLIView.run.
-    """
+    """Inicia el menú interactivo."""
     cli = CLIView(seed=seed)
     cli.run()
 
